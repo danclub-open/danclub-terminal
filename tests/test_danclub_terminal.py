@@ -79,7 +79,7 @@ class TestPrivacyGuard(unittest.TestCase):
 
 
 class TestExporterIntegrityAndHygiene(unittest.TestCase):
-    def _seed_dbs(self, d: Path, *, include_wallet: bool = True, dca_days: int = 95) -> None:
+    def _seed_dbs(self, d: Path, *, include_wallet: bool = True) -> None:
         now_dt = datetime(2026, 11, 23, 15, 30, tzinfo=BJT)
         now_ts = int(now_dt.timestamp())
 
@@ -151,20 +151,6 @@ class TestExporterIntegrityAndHygiene(unittest.TestCase):
         cs.commit()
         cs.close()
 
-        cd = sqlite3.connect(d / "dca_sim.db")
-        cd.execute("CREATE TABLE runs (date_bjt TEXT, created_at INT, summary_json TEXT, msg TEXT)")
-        for i in range(dca_days):
-            dt = (start + timedelta(days=i)).isoformat()
-            sj = json.dumps({
-                "FIXED": {"in": 100 * (i + 1), "mv": 105 * (i + 1), "pnl": 5 * (i + 1), "ret": 5.0, "days": i + 1, "per": {"BTC": 5.0}},
-                "VA": {"in": 102 * (i + 1), "mv": 108 * (i + 1), "pnl": 6 * (i + 1), "ret": 5.88, "days": i + 1, "per": {"BTC": 5.8}},
-                "MAFG": {"in": 120 * (i + 1), "mv": 128 * (i + 1), "pnl": 8 * (i + 1), "ret": 6.67, "days": i + 1, "per": {"BTC": 6.6}},
-            })
-            cd.execute("INSERT INTO runs VALUES (?, ?, ?, '')", (dt, now_ts, sj))
-        cd.execute("INSERT INTO runs VALUES ('2026-07-01', 1795000000, 'null', '')")
-        cd.commit()
-        cd.close()
-
         cp = sqlite3.connect(d / "exchange_promos.db")
         cp.execute("CREATE TABLE promos (uid TEXT, exchange TEXT, promo_type TEXT, worth_level TEXT, title TEXT, url TEXT, summary_text TEXT, created_at INT)")
         # 1. Expired 2025 relic -> MUST BE DROPPED
@@ -226,7 +212,7 @@ class TestExporterIntegrityAndHygiene(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             data_dir = Path(td) / "data"
             data_dir.mkdir()
-            self._seed_dbs(data_dir, include_wallet=False, dca_days=95)
+            self._seed_dbs(data_dir, include_wallet=False)
 
             ov = exp.export_overview(data_dir, now_sec=now_ts)
             # 1. Stablecoin scope clarified
@@ -245,13 +231,8 @@ class TestExporterIntegrityAndHygiene(unittest.TestCase):
             # 3. TGA exported
             self.assertEqual(ov["tga"]["bal_b"], 891.2)
 
-            # 4. DCA 3rd strategy MAFG restored & day 95 is latest
             labs = exp.export_labs(data_dir, now_dt=now_dt)
-            expected_last = (date(2026, 8, 1) + timedelta(days=94)).isoformat()
-            self.assertEqual(labs["dca_simulation"]["latest_date"], expected_last)
-            self.assertEqual(len(labs["dca_simulation"]["history"]), 90)
-            self.assertIn("MAFG", labs["dca_simulation"]["strategies"])
-            self.assertEqual(labs["dca_simulation"]["strategies"]["MAFG"]["ret_pct"], 6.67)
+            self.assertNotIn("dca_simulation", labs)
 
             # 5. Promos filter out 2025 & past-deadline campaigns, clean URLs & structured fields
             promos = labs["exchange_promos"]
@@ -292,7 +273,7 @@ class TestExporterIntegrityAndHygiene(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             data_dir = Path(td) / "data"
             data_dir.mkdir()
-            self._seed_dbs(data_dir, include_wallet=False, dca_days=3)
+            self._seed_dbs(data_dir, include_wallet=False)
             bundle = exp.build_bundle(data_dir)
             bundle["arb"]["wallet_status"]["summary"].append({
                 "exchange": "BINANCE",
@@ -314,7 +295,7 @@ class TestExporterIntegrityAndHygiene(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             data_dir = Path(td) / "data"
             data_dir.mkdir()
-            self._seed_dbs(data_dir, include_wallet=False, dca_days=3)
+            self._seed_dbs(data_dir, include_wallet=False)
             bundle = syncer._clean_bundle(exp.build_bundle(data_dir), blocklist_path=Path("/nonexistent"))
             api_bytes = syncer.build_verified_api_bytes(bundle, blocklist_path=Path("/nonexistent"))
             release = syncer.build_verified_release_bundle(ROOT / "site", api_bytes)
@@ -1056,7 +1037,7 @@ class TestExporterIntegrityAndHygiene(unittest.TestCase):
         # 2. _clean_bundle 1h liquidation pulse: freshness, consistency, thresholds, direction, malformed survival & priority
         with tempfile.TemporaryDirectory() as td:
             d = Path(td)
-            self._seed_dbs(d, include_wallet=False, dca_days=3)
+            self._seed_dbs(d, include_wallet=False)
             base_bundle = exp.build_bundle(d)
             gen_ts = int(base_bundle["meta"]["generated_ts"])
 

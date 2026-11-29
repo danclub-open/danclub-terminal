@@ -1199,72 +1199,6 @@ def _parse_clean_promo(r: dict[str, Any], now_dt: datetime) -> dict[str, Any] | 
 
 def export_labs(data_dir: Path, *, now_dt: datetime | None = None) -> dict[str, Any]:
     cur_dt = datetime.now(BJT) if now_dt is None else now_dt
-    dca_runs = []
-    latest_summary = None
-    conn_dca = _connect_ro(data_dir, "dca_sim.db")
-    try:
-        rows_desc, _ = _safe_query(
-            conn_dca,
-            "SELECT date_bjt, summary_json FROM runs ORDER BY date_bjt DESC LIMIT 90",
-        )
-        for r in reversed(rows_desc):
-            try:
-                sj = json.loads(r["summary_json"])
-            except (TypeError, json.JSONDecodeError):
-                continue
-            if not isinstance(sj, dict):
-                continue
-            point: dict[str, Any] = {"date": str(r.get("date_bjt") or "")}
-            has_strat = False
-            for out_key, src_keys in (
-                ("FIXED", ("FIXED",)),
-                ("VA", ("VA",)),
-                ("MAFG", ("MAFG", "MA200_FNG")),
-            ):
-                s = next((sj.get(k) for k in src_keys if isinstance(sj.get(k), dict)), None)
-                if isinstance(s, dict):
-                    has_strat = True
-                    point[out_key] = {
-                        "in": _num(s.get("in"), 2),
-                        "mv": _num(s.get("mv"), 2),
-                        "pnl": _num(s.get("pnl"), 2),
-                        "ret_pct": _num(s.get("ret"), 2),
-                        "days": max(0, _int_or_zero(s.get("days"))),
-                    }
-            if has_strat:
-                dca_runs.append(point)
-                latest_summary = sj
-    finally:
-        if conn_dca:
-            conn_dca.close()
-
-    latest_strategies = {}
-    if isinstance(latest_summary, dict):
-        strat_spec = (
-            ("FIXED", ("FIXED",), "固定定投（每日每标的 100U）"),
-            ("VA", ("VA",), "价值平均法（跌多买、涨少买）"),
-            ("MAFG", ("MAFG", "MA200_FNG"), "200日均线 + 恐慌指数加权"),
-        )
-        for out_key, src_keys, label in strat_spec:
-            s = next((latest_summary.get(k) for k in src_keys if isinstance(latest_summary.get(k), dict)), None)
-            if not isinstance(s, dict):
-                continue
-            per = {}
-            if isinstance(s.get("per"), dict):
-                for asset, ret in s["per"].items():
-                    ak = str(asset).strip().upper()
-                    if ASSET_KEY_RE.match(ak):
-                        per[ak] = _num(ret, 2)
-            latest_strategies[out_key] = {
-                "label": label,
-                "in": _num(s.get("in"), 2),
-                "mv": _num(s.get("mv"), 2),
-                "pnl": _num(s.get("pnl"), 2),
-                "ret_pct": _num(s.get("ret"), 2),
-                "days": max(0, _int_or_zero(s.get("days"))),
-                "per_asset_ret_pct": per,
-            }
-
     promos = []
     seen_urls: set[str] = set()
     conn_pr = _connect_ro(data_dir, "exchange_promos.db")
@@ -1297,15 +1231,8 @@ def export_labs(data_dir: Path, *, now_dt: datetime | None = None) -> dict[str, 
             conn_pr.close()
 
     return {
-        "dca_simulation": {
-            "disclaimer": "纯虚拟模拟盘（无实盘资金、0.1% 模拟手续费），仅作公开量化方法论长期透明对照。",
-            "latest_date": dca_runs[-1]["date"] if dca_runs else None,
-            "strategies": latest_strategies,
-            "history": dca_runs,
-        },
         "exchange_promos": promos,
     }
-
 
 def _clean_feed_source(raw_header: str, category: str) -> str:
     s = _strip_emojis(raw_header)

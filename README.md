@@ -43,7 +43,7 @@
 | `GET /overview.json` | 市场态势、5 秒交易决策信号、7 项底部共振、宏观/bStocks、QDII 溢价 | `market_regime`, `desk_signals`, `bottom_dashboard`, `macro_quotes`, `qdii_premium` |
 | `GET /arb.json` | 跨市场价差（海力士/黄金）、中证股指贴水期限结构、四所充提安全 | `spreads`, `csi_basis`, `wallet_status` |
 | `GET /flows.json` | 美国现货 ETF 流向、MSTR mNAV、Hyperliquid 持仓、币安 OI/极值费率 | `etf_flows`, `mstr`, `hyperliquid`, `bn_oi_radar` |
-| `GET /labs.json` | 3 套公开模拟定投策略（`FIXED`/`VA`/`MAFG`）与在期交易所活动 | `dca_simulation`, `exchange_promos` |
+| `GET /labs.json` | 精选在期交易所活动、高息理财与空投防反撸清单 | `exchange_promos` |
 | `GET /feed.json` | 多源融合分类市场快讯（融合 EQN 方程式新闻 + 全球头条与交易所公告） | `items[]`（含 `cat_code`, `category`, `source`, `ts`, `coins`, `url`） |
 
 > 完整字段 Schema 与返回样例请阅读：[docs/API.md](./docs/API.md)。

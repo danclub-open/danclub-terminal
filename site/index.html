@@ -94,7 +94,6 @@
           <button class="nav-tab" data-tab="arb" type="button">跨市场套利</button>
           <button class="nav-tab" data-tab="flows" type="button">资金流与杠杆</button>
           <button class="nav-tab" data-tab="earn" type="button">理财与活动</button>
-          <button class="nav-tab" data-tab="dca" type="button">模拟定投</button>
           <button class="nav-tab" data-tab="feed" type="button">市场快讯<span class="nav-badge" id="nav-feed-badge" hidden>0</span></button>
           <button class="nav-tab" data-tab="open" type="button">开放 API</button>
         </nav>
@@ -712,35 +711,6 @@
         </article>
       </section>
 
-      <!-- TAB 6: PAPER DCA EXPERIMENT -->
-      <section class="tab-panel" id="tab-dca">
-        <article class="card">
-          <div class="card-head wrap-head">
-            <div>
-              <p class="eyebrow">OPEN QUANT PAPER EXPERIMENT</p>
-              <h2>三套公开模拟定投策略净值对照</h2>
-            </div>
-            <span class="pill pill-muted mono" id="dca-days-pill">纯虚拟模拟盘</span>
-          </div>
-          <p class="card-note" id="dca-disclaimer"></p>
-          <div class="dca-strat-grid" id="dca-strategies"></div>
-          <div class="chart-box" id="dca-chart-box"></div>
-          <h3 class="subhead">分标的累计收益率对照</h3>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr id="dca-asset-thead">
-                  <th>标的</th>
-                  <th class="num">固定定投 (FIXED)</th>
-                  <th class="num">价值平均 (VA)</th>
-                  <th class="num">200日均线+恐慌 (MAFG)</th>
-                </tr>
-              </thead>
-              <tbody id="dca-asset-tbody"></tbody>
-            </table>
-          </div>
-        </article>
-      </section>
 
       <!-- TAB 6: MULTI-SOURCE MARKET WIRE -->
       <section class="tab-panel" id="tab-feed">

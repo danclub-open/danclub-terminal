@@ -432,7 +432,8 @@ a:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.nav-badge[hidden] {
+.nav-badge[hidden],
+.nav-tab[hidden] {
   display: none;
 }
 
@@ -1128,26 +1129,6 @@ a:hover {
   background: var(--risk-bg);
 }
 
-.dca-best {
-  font-weight: 700;
-  background: var(--accent-soft);
-}
-
-.dca-best-tag {
-  display: inline-block;
-  margin-right: 5px;
-  padding: 0 4px;
-  border-radius: 3px;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-  font-size: 9.5px;
-  font-weight: 700;
-  line-height: 1.45;
-  vertical-align: 1px;
-  color: var(--accent);
-  background: var(--surface-2);
-  border: 1px solid var(--accent-border);
-}
-
 .prem-cell {
   display: inline-flex;
   align-items: center;
@@ -1199,14 +1180,7 @@ a:hover {
   font-variant-numeric: tabular-nums;
 }
 
-/* DCA & Curated Promos */
-.dca-strat-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
+/* Curated Promos */
 .promo-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2969,7 +2943,7 @@ a:hover {
 /* Responsive Breakpoints */
 @media (max-width: 1080px) {
   .kpi-grid-4, .spread-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid-2, .grid-2-wide, .dca-strat-grid, .promo-grid, .war-factions-grid, .war-stage-layout { grid-template-columns: 1fr; }
+  .grid-2, .grid-2-wide, .promo-grid, .war-factions-grid, .war-stage-layout { grid-template-columns: 1fr; }
   .war-chat-rail { height: 400px; }
   .hide-md { display: none; }
 }

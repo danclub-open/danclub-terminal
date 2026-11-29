@@ -78,8 +78,7 @@ Cross-market trader decision layer.
 ---
 
 ## 6. `GET /labs.json`
-- `dca_simulation`: Transparent virtual paper-trading DCA comparison (`FIXED`, `VA`, `MAFG`)
-- `exchange_promos[]`: Curated active public exchange campaigns (auto-purged expired items, referral params stripped)
+- `exchange_promos[]`: Curated active public exchange campaigns (auto-purged expired items, referral params stripped; retired `dca_simulation` field removed)
 
 ---
 

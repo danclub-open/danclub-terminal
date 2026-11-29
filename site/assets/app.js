@@ -210,8 +210,8 @@
   }
 
   function switchTab(tab, focusElId = null) {
-    if (tab === "labs") tab = "dca";
-    const valid = ["war", "overview", "arb", "flows", "earn", "dca", "feed", "open"];
+    if (tab === "labs" || tab === "dca") tab = "earn";
+    const valid = ["war", "overview", "arb", "flows", "earn", "feed", "open"];
     if (!valid.includes(tab)) tab = "war";
     state.activeTab = tab;
     document.querySelectorAll(".nav-tab").forEach((btn) => {
@@ -1312,67 +1312,8 @@
   function renderLabs() {
     const labs = state.labs;
     if (!labs) return;
-    const dca = labs.dca_simulation || {};
-    $("dca-disclaimer").textContent = dca.disclaimer || "";
-    const strats = dca.strategies || {};
-    const stratOrder = [
-      { key: "FIXED", short: "固定定投 (FIXED)", tip: "每日每标的固定投入 100U，作为对照基准", color: "#38bdf8" },
-      { key: "VA", short: "价值平均 (VA)", tip: "按目标组合市值与实际市值之差动态调整投入金额", color: "#10b981" },
-      { key: "MAFG", short: "均线+恐慌 (MAFG)", tip: "结合 200 日均线与恐慌指数对每日定投额做倍率加权", color: "#f59e0b" },
-    ].filter((s) => strats[s.key]);
 
-    const firstDays = strats.FIXED?.days || strats[stratOrder[0]?.key]?.days || 0;
-    $("dca-days-pill").textContent = `已公开运行 ${firstDays} 天 · 截至 ${dca.latest_date || "--"}`;
 
-    $("dca-strategies").style.gridTemplateColumns = `repeat(${Math.max(1, stratOrder.length)}, minmax(0, 1fr))`;
-    $("dca-strategies").innerHTML = stratOrder
-      .map(({ key }) => {
-        const s = strats[key];
-        return `
-        <div class="stat-tile">
-          <small>${esc(s.label)}</small>
-          <strong class="${dirCls(s.ret_pct)}">${fmtSignedPct(s.ret_pct, 2)}</strong>
-          <span>投入 $${fmtNum(s.in, 0)} → 市值 $${fmtNum(s.mv, 0)} (${fmtSignedNum(s.pnl, 1, "U")})</span>
-        </div>`;
-      })
-      .join("");
-
-    const hist = dca.history || [];
-    if (state.activeTab === "dca") {
-      renderLineChart(
-        "dca-chart-box",
-        stratOrder.map((st) => ({
-          name: st.short,
-          color: st.color,
-          points: hist.map((h) => ({ label: h.date, shortLabel: h.date.slice(5), y: h[st.key]?.ret_pct })),
-        })),
-        { suffix: "%", decimals: 2, refLine: 0, showDots: hist.length <= 20, area: false }
-      );
-    }
-
-    // Dynamic thead & tbody matching active strategies (ZERO empty `--` columns; highlight per-asset leader!)
-    $("dca-asset-thead").innerHTML =
-      `<th>标的</th>` + stratOrder.map((st) => `<th class="num" title="${esc(st.tip || "")}">${esc(st.short)}</th>`).join("");
-    const assets = Object.keys(strats[stratOrder[0]?.key]?.per_asset_ret_pct || {});
-    $("dca-asset-tbody").innerHTML = assets
-      .map((a) => {
-        const parsedRow = stratOrder.map((st) => strictNum(strats[st.key]?.per_asset_ret_pct?.[a]));
-        const validNums = parsedRow.filter((x) => x !== null);
-        const bestVal = validNums.length >= 2 ? Math.max(...validNums) : null;
-        const minVal = validNums.length >= 2 ? Math.min(...validNums) : null;
-        const hasSpread = bestVal !== null && minVal !== null && bestVal - minVal > 1e-6;
-        return (
-          `<tr><td><b class="mono">${esc(a)}</b></td>` +
-          parsedRow
-            .map((numV) => {
-              const isBest = hasSpread && numV !== null && Math.abs(numV - bestVal) <= 1e-6;
-              return `<td class="num ${dirCls(numV)}${isBest ? " dca-best" : ""}">${isBest ? `<span class="dca-best-tag" title="该标的当前收益率领先">优</span>` : ""}${fmtSignedPct(numV, 2)}</td>`;
-            })
-            .join("") +
-          `</tr>`
-        );
-      })
-      .join("");
 
     // Curated Active Exchange Promos & Live Earn/Airdrop Radar (filterable!)
     const promos = labs.exchange_promos || [];
@@ -1854,7 +1795,7 @@
       { file: "whales.json", desc: "实盘巨鲸多空背离、清算引力墙、CoinGlass 全网爆仓汇总与 24h 分时节奏" },
       { file: "arb.json", desc: "海力士/黄金价差带、中证贴水 2706 期限表、四所充提安全" },
       { file: "flows.json", desc: "BTC/ETH 现货 ETF 矩阵、MSTR mNAV、Hyperliquid、币安双维雷达" },
-      { file: "labs.json", desc: "3 套模拟定投对比净值与在期交易所活动清单" },
+      { file: "labs.json", desc: "精选在期交易所活动、高息理财与空投防反撸清单" },
       { file: "feed.json", desc: "去重脱敏多源实时快讯（含英文自动译中文原题对照）、交易所公告与每日研判" },
     ];
     $("api-list").innerHTML = endpoints
@@ -1906,7 +1847,6 @@
     else if (state.activeTab === "war") window.DanClubWarRoom?.rerender();
     else if (state.activeTab === "arb") renderArb();
     else if (state.activeTab === "flows") renderFlows();
-    else if (state.activeTab === "dca") renderLabs();
   }
 
   /* ---------- Live Browser-Side Crypto + Binance Spot bStocks Tickers (Zero 451 Geo-Block!) ---------- */
